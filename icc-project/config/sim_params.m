@@ -46,9 +46,9 @@ TIRE.mu_peak = 1.0;  % 최대 마찰 계수
 
 %% 제어기 파라미터 — 횡방향 (Lateral)
 CTRL.LAT.Kp     = 1.0;     % 비례 게인
-CTRL.LAT.Ki     = 0.1;     % 적분 게인
-CTRL.LAT.Kd     = 0.05;    % 미분 게인
-CTRL.LAT.intMax = 5.0;     % 적분 안티와인드업 한계 [rad]
+CTRL.LAT.Ki     = 0.0;     % 적분 게인
+CTRL.LAT.Kd     = 0.02;    % 미분 게인 (5° 제한 내 damping)
+CTRL.LAT.intMax = 0.20;    % 적분 안티와인드업 한계 [rad] (타이트)
 
 %% 제어기 파라미터 — 종방향 (Longitudinal)
 CTRL.LON.Kp     = 0.5;     % 비례 게인
@@ -57,7 +57,7 @@ CTRL.LON.intMax = 2000;    % 적분 안티와인드업 한계 [Nm]
 
 %% 제어기 파라미터 — 수직 (Vertical / CDC)
 CTRL.VER.cMin    = 500;    % [Ns/m] 최소 감쇠 계수
-CTRL.VER.cMax    = 5000;   % [Ns/m] 최대 감쇠 계수
+CTRL.VER.cMax    = 8000;   % [Ns/m] 최대 감쇠 계수 (LTR 개선 목적)
 CTRL.VER.skyGain = 2500;   % [Ns/m] Skyhook 게인
 
 %% 제어기 파라미터 — 통합 조율기 (Coordinator)
