@@ -1,22 +1,60 @@
 function [dampingCmd, ctrlState] = ctrl_vertical(suspState, ctrlState, CTRL, dt)
-%CTRL_VERTICAL CDC — On-off Skyhook 감쇠 제어
-%   Skyhook 원리: sprung mass가 절대 좌표에서 정지하도록 감쇠를 변조.
-%   조건: zs_dot * (zs_dot - zu_dot) > 0 → cMax, 아니면 cMin
+%CTRL_VERTICAL Minimal semi-active skyhook damping controller.
+%
+%   Uses on/off skyhook logic per wheel. If suspension state is unavailable
+%   the controller falls back to a passive nominal damping coefficient.
 
-    if isfield(suspState, 'zs_dot') && isfield(suspState, 'zu_dot') && ...
-       ~isempty(suspState.zs_dot) && numel(suspState.zs_dot) == 4
+    %#ok<INUSD>
+    if isempty(ctrlState) || ~isstruct(ctrlState)
+        ctrlState = struct();
+    end
 
-        dampingCmd = zeros(4, 1);
-        for i = 1:4
-            rel_vel = suspState.zs_dot(i) - suspState.zu_dot(i);
-            if suspState.zs_dot(i) * rel_vel > 0
-                dampingCmd(i) = CTRL.VER.cMax;    % 5000 Ns/m
-            else
-                dampingCmd(i) = CTRL.VER.cMin;    % 500 Ns/m
-            end
+    cMin = getfield_default_local(CTRL.VER, 'cMin', 500);
+    cMax = getfield_default_local(CTRL.VER, 'cMax', 5000);
+    cNom = clamp(getfield_default_local(CTRL.VER, 'skyGain', 2500), cMin, cMax);
+
+    dampingCmd = cNom * ones(4, 1);
+    if nargin < 1 || isempty(suspState) || ~isstruct(suspState) || ...
+            ~isfield(suspState, 'zs_dot') || ~isfield(suspState, 'zu_dot')
+        dampingCmd = clamp(dampingCmd, cMin, cMax);
+        return;
+    end
+
+    zsDot = suspState.zs_dot(:);
+    zuDot = suspState.zu_dot(:);
+    if numel(zsDot) < 4 || numel(zuDot) < 4
+        dampingCmd = clamp(dampingCmd, cMin, cMax);
+        return;
+    end
+    zsDot = zsDot(1:4);
+    zuDot = zuDot(1:4);
+    relVel = zsDot - zuDot;
+
+    for i = 1:4
+        if zsDot(i) * relVel(i) > 0
+            dampingCmd(i) = cMax;
+        else
+            dampingCmd(i) = cMin;
         end
+    end
+
+    if ~isfield(ctrlState, 'prevDamping') || numel(ctrlState.prevDamping) ~= 4
+        ctrlState.prevDamping = dampingCmd;
+    end
+    alpha = 0.35;
+    dampingCmd = alpha * dampingCmd + (1 - alpha) * ctrlState.prevDamping(:);
+    dampingCmd = clamp(dampingCmd, cMin, cMax);
+    ctrlState.prevDamping = dampingCmd;
+end
+
+function y = clamp(x, lo, hi)
+    y = min(max(x, lo), hi);
+end
+
+function val = getfield_default_local(s, name, dflt)
+    if isstruct(s) && isfield(s, name) && ~isempty(s.(name))
+        val = s.(name);
     else
-        % 상태 없음 (bicycle/3dof plant): 기본값
-        dampingCmd = 1500 * ones(4, 1);
+        val = dflt;
     end
 end
