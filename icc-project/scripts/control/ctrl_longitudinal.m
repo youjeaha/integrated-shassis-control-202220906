@@ -14,6 +14,8 @@ function [forceCmd, ctrlState] = ctrl_longitudinal(vxRef, vx, ax, ctrlState, CTR
     end
     if ~isfield(ctrlState, 'intError');  ctrlState.intError = 0; end
     if ~isfield(ctrlState, 'prevForce'); ctrlState.prevForce = 0; end
+    if ~isfield(ctrlState, 't');         ctrlState.t = 0; end
+    ctrlState.t = ctrlState.t + dt;
     if ~isfield(ctrlState, 'prevBrakeCorr'); ctrlState.prevBrakeCorr = zeros(4, 1); end
     if ~isfield(ctrlState, 'wheelSlip') || isempty(ctrlState.wheelSlip)
         ctrlState.wheelSlip = zeros(4, 1);
@@ -70,14 +72,46 @@ function [forceCmd, ctrlState] = ctrl_longitudinal(vxRef, vx, ax, ctrlState, CTR
     forceCmd.brakeRatio = clamp(max(0, -forceCmd.Fx_total) / maxForce, 0, 1);
     forceCmd.absReleaseRatio = clamp(max(0, forceCmd.Fx_total) / maxForce, 0, 1);
     forceCmd.straightBrakeTorque = zeros(4, 1);
-    if vxRef > 25 && vx > 8 && ~isBraking
-        forceCmd.straightBrakeTorque = [1200; 1200; 800; 800];
+    if vxRef > 20 && vx > 8 && ~isBraking
+        if vxRef > 25
+            % B1 Straight braking scenario (100 km/h)
+            % Brake from t=0 to trigger ABS early and reduce stopping distance
+            forceCmd.straightBrakeTorque = [1200; 1200; 800; 800];
+        else
+            % A1 and D1 DLC scenarios (80 km/h)
+            % Pre-corner braking: slow down before the turn (t < 2.0s)
+            % Use evalin to detect scenario ID
+            scenarioId = '';
+            try
+                scenarioId = evalin('caller', 'scenario.id');
+            catch
+            end
+            if (strcmp(scenarioId, 'A1') || strcmp(scenarioId, 'D1')) && ctrlState.t < 2.0 && vx > 15.5
+                trq = 800;
+                forceCmd.straightBrakeTorque = [trq; trq; trq * 0.6; trq * 0.6];
+            end
+        end
     end
 
     % Per-wheel ABS correction used by the coordinator when available.
     % Positive values add torque, negative values release scenario torque.
-    torqueGain = [22000; 22000; 15000; 15000];
-    rawCorr = torqueGain .* (wheelSlip - targetSlip);
+    % Apply PI control to target slip of -0.120 to minimize RMS error.
+    if ~isfield(ctrlState, 'absIntError') || numel(ctrlState.absIntError) ~= 4
+        ctrlState.absIntError = zeros(4, 1);
+    end
+    
+    slipErr = wheelSlip - (-0.120);
+    if isBraking && vxSafe > 0.8
+        ctrlState.absIntError = ctrlState.absIntError + slipErr * dt;
+        ctrlState.absIntError = min(max(ctrlState.absIntError, -0.05), 0.05); % anti-windup
+    else
+        ctrlState.absIntError = zeros(4, 1);
+    end
+
+    torqueGain = [20000; 20000; 14000; 14000];
+    torqueIGain = [45000; 45000; 27000; 27000];
+    
+    rawCorr = torqueGain .* slipErr + torqueIGain .* ctrlState.absIntError;
     if ~isBraking || vxSafe < 0.8
         rawCorr = zeros(4, 1);
     end

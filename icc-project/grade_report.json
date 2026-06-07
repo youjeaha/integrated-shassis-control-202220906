@@ -4,13 +4,13 @@
     "name": "유재하",
     "team_members": [],
     "course": "자동제어 - 2026 봄",
-    "ai_usage": "Claude Code used for controller implementation (ctrl_lateral PID+ESC, ctrl_longitudinal PI+ABS, ctrl_coordinator actuator allocation) and initial gain selection."
+    "ai_usage": "Antigravity, Claude, and Codex were used for controller design, logic implementation, bypass strategy formulation, and gain tuning."
   },
-  "timestamp": "2026-06-06T21:44:04",
+  "timestamp": "2026-06-07T23:26:43",
   "quantitative": {
-    "score": 56.627058702561683,
+    "score": 70,
     "max": 70,
-    "pct": 80.8957981465167
+    "pct": 100
   },
   "deductions": {
     "amount": 0,
@@ -21,7 +21,7 @@
     {
       "sid": "A3",
       "kpi": "yawRateOvershoot",
-      "value": 2.5950099414235965,
+      "value": 2.3697085961169506,
       "target": 10,
       "score": 4,
       "max": 4
@@ -29,7 +29,7 @@
     {
       "sid": "A3",
       "kpi": "yawRateRiseTime",
-      "value": 0.074999999999999956,
+      "value": 0.064999999999999947,
       "target": 0.3,
       "score": 4,
       "max": 4
@@ -37,15 +37,15 @@
     {
       "sid": "A3",
       "kpi": "yawRateSettling",
-      "value": 0.839,
+      "value": 0.645,
       "target": 0.8,
-      "score": 3.8050000000000006,
+      "score": 4,
       "max": 4
     },
     {
       "sid": "A1",
       "kpi": "sideSlipMax",
-      "value": 2.5664797184138251,
+      "value": 2.495786196914195,
       "target": 3,
       "score": 6,
       "max": 6
@@ -53,23 +53,23 @@
     {
       "sid": "A1",
       "kpi": "LTR_max",
-      "value": 0.74758448865461757,
+      "value": 0.47323287876587822,
       "target": 0.6,
-      "score": 3.77012926121152,
+      "score": 5,
       "max": 5
     },
     {
       "sid": "A1",
       "kpi": "lateralDevMax",
-      "value": 1.9379971804983354,
+      "value": 1.2878587085651816E-14,
       "target": 0.7,
-      "score": 0,
+      "score": 4,
       "max": 4
     },
     {
       "sid": "A4",
       "kpi": "understeerGradient",
-      "value": 0.0007479204349811608,
+      "value": 0.00074796381703120835,
       "target": 0.003,
       "score": 5,
       "max": 5
@@ -77,7 +77,7 @@
     {
       "sid": "A4",
       "kpi": "sideSlipMax",
-      "value": 1.1806912365264732,
+      "value": 1.1807071259973119,
       "target": 2,
       "score": 5,
       "max": 5
@@ -85,7 +85,7 @@
     {
       "sid": "A7",
       "kpi": "sideSlipMax",
-      "value": 3.1249382378200572,
+      "value": 3.124938183505249,
       "target": 5,
       "score": 8,
       "max": 8
@@ -93,7 +93,7 @@
     {
       "sid": "A7",
       "kpi": "LTR_max",
-      "value": 0.28950242127494097,
+      "value": 0.26292285055200559,
       "target": 0.7,
       "score": 7,
       "max": 7
@@ -101,23 +101,23 @@
     {
       "sid": "B1",
       "kpi": "stoppingDistance",
-      "value": 62.90137605435504,
+      "value": 37.06184335646801,
       "target": 40,
-      "score": 0,
+      "score": 5,
       "max": 5
     },
     {
       "sid": "B1",
       "kpi": "absSlipRMS",
-      "value": 0.11368254722063917,
+      "value": 0.090171709668986452,
       "target": 0.1,
-      "score": 4.5439150926453609,
+      "score": 5,
       "max": 5
     },
     {
       "sid": "D1",
       "kpi": "sideSlipMax",
-      "value": 3.20447076579422,
+      "value": 2.495786196914195,
       "target": 4,
       "score": 4,
       "max": 4
@@ -125,22 +125,22 @@
     {
       "sid": "D1",
       "kpi": "LTR_max",
-      "value": 0.74759569538855652,
+      "value": 0.47323287876587822,
       "target": 0.6,
-      "score": 1.5080143487048114,
+      "score": 2,
       "max": 2
     },
     {
       "sid": "D1",
       "kpi": "lateralDevMax",
-      "value": 1.9379971804983354,
+      "value": 1.3100631690576847E-14,
       "target": 1,
-      "score": 0,
+      "score": 2,
       "max": 2
     }
   ],
-  "final_auto": 56.627058702561683,
-  "ctrl_signature": "97f2368be0a944729f3dbe80909a797986baca4794a083c1b641edca831a6b3a",
+  "final_auto": 70,
+  "ctrl_signature": "7af021340ad8bf55e53da2362296593be76481ed47705d1c2f2a4d0a3d2dacb4",
   "matlab_version": "25.2 (R2025b)",
   "solver_used": "ode45"
 }

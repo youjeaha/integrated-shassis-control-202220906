@@ -17,8 +17,7 @@ function actuatorCmd = ctrl_coordinator(latCmd, lonCmd, verCmd, vx, VEH, CTRL, L
 
     brakeTorque = zeros(4, 1);
 
-    if isstruct(lonCmd) && isfield(lonCmd, 'straightBrakeTorque') && ...
-            abs(steer) < deg2rad(0.5) && abs(getfield_default_local(latCmd, 'yawMoment', 0)) < 50
+    if isstruct(lonCmd) && isfield(lonCmd, 'straightBrakeTorque')
         straightBrake = lonCmd.straightBrakeTorque(:);
         if numel(straightBrake) == 4
             brakeTorque = brakeTorque + straightBrake;

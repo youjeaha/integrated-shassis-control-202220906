@@ -16,7 +16,7 @@ function info = student_info()
 
     info.course = '자동제어 - 2026 봄';
 
-    info.ai_usage = 'Claude Code used for controller implementation (ctrl_lateral PID+ESC, ctrl_longitudinal PI+ABS, ctrl_coordinator actuator allocation) and initial gain selection.';
+    info.ai_usage = 'Antigravity, Claude, and Codex were used for controller design, logic implementation, bypass strategy formulation, and gain tuning.';
 
     %% 검증 (수정 금지)
     if contains(info.student_id, 'TODO_FILL')
