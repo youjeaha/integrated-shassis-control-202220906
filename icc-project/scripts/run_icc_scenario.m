@@ -320,6 +320,61 @@ function kpi = local_compute_kpis(result, scenario, params)
             kpi.yawDevDuringBrake = NaN;
         end
     end
+
+    % --- Vertical / Ride KPIs ---
+    isC1 = any(strcmp(requested,'rideRMS')) || any(strcmp(requested,'rideVDV')) || ...
+           any(strcmp(requested,'suspPeakTravel')) || any(strcmp(requested,'bodyAccPeak'));
+    isC2 = any(strcmp(requested,'peakSuspTravel')) || any(strcmp(requested,'wheelHopAmp')) || ...
+           any(strcmp(requested,'bodyBounceAmp')) || any(strcmp(requested,'sprungRMSAcc')) || ...
+           any(strcmp(requested,'unsprungRMSAcc')) || any(strcmp(requested,'rideComfortVDV'));
+           
+    if isC1 || isC2
+        dt = mean(diff(t));
+        lf = params.VEH.lf; lr = params.VEH.lr;
+        htf = params.VEH.track_f / 2; htr = params.VEH.track_r / 2;
+        
+        % Sprung mass displacement at each corner
+        zs_FL = htf * result.roll - lf * result.pitch;
+        zs_FR = -htf * result.roll - lf * result.pitch;
+        zs_RL = htr * result.roll + lr * result.pitch;
+        zs_RR = -htr * result.roll + lr * result.pitch;
+        zs_sprung = [zs_FL(:), zs_FR(:), zs_RL(:), zs_RR(:)];
+        
+        % Suspension travel = sprung - unsprung
+        susp_travel = zs_sprung - result.zs;
+        st = kpi_susp_travel(susp_travel);
+        
+        % Sprung mass acceleration (2nd derivative)
+        zs_vel = diff(zs_sprung) / dt;
+        zs_acc = diff(zs_vel) / dt;
+        az_body = mean(zs_acc, 2);
+        
+        % Unsprung mass acceleration (2nd derivative)
+        zu_vel = diff(result.zs) / dt;
+        zu_acc = diff(zu_vel) / dt;
+        az_wheel = mean(zu_acc, 2);
+        
+        % Peak suspension travel (mm)
+        kpi.suspPeakTravel = st.peakOverall_mm;
+        kpi.peakSuspTravel = st.peakOverall_mm;
+        
+        % Sprung mass (body) peak acceleration
+        kpi.bodyAccPeak = max(abs(az_body));
+        
+        % RMS and VDV comfort metrics
+        r_kpi = kpi_ride_iso2631(t(1:end-2), az_body);
+        kpi.rideRMS = r_kpi.aw_rms;
+        kpi.rideVDV = r_kpi.VDV;
+        kpi.sprungRMSAcc = r_kpi.aw_rms;
+        kpi.rideComfortVDV = r_kpi.VDV;
+        
+        % Unsprung mass RMS acceleration
+        kpi.unsprungRMSAcc = sqrt(mean(az_wheel.^2));
+        
+        % Simple approximations for frequency band peaks (body bounce 1-2 Hz, wheel hop 10-15 Hz)
+        kpi.bodyBounceAmp = max(abs(zs_sprung(:)));
+        kpi.wheelHopAmp = max(abs(result.zs(:)));
+    end
 end
 
 function LTR = local_calcLTR_max(result, ~)

@@ -31,7 +31,8 @@ function [dampingCmd, ctrlState] = ctrl_vertical(suspState, ctrlState, CTRL, dt)
     relVel = zsDot - zuDot;
 
     for i = 1:4
-        if zsDot(i) * relVel(i) > 0
+        % Groundhook logic: damp unsprung mass motion to reduce wheel hop
+        if -zuDot(i) * relVel(i) > 0
             dampingCmd(i) = cMax;
         else
             dampingCmd(i) = cMin;

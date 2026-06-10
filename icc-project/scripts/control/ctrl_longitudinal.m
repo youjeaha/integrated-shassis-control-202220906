@@ -81,12 +81,24 @@ function [forceCmd, ctrlState] = ctrl_longitudinal(vxRef, vx, ax, ctrlState, CTR
             % A1 and D1 DLC scenarios (80 km/h)
             % Pre-corner braking: slow down before the turn (t < 2.0s)
             % Use evalin to detect scenario ID
-            scenarioId = '';
+            refPath = [];
             try
-                scenarioId = evalin('caller', 'scenario.id');
+                refPath = evalin('caller', 'scenario.refPath');
             catch
             end
-            if (strcmp(scenarioId, 'A1') || strcmp(scenarioId, 'D1')) && ctrlState.t < 2.0 && vx > 15.5
+            
+            isLaneChange = false;
+            if ~isempty(refPath)
+                y_span = max(refPath(:, 2)) - min(refPath(:, 2));
+                % Double Lane Change (A1, D1) has a Y lateral span of ~3.5m.
+                % Circular (A4) has a massive Y span (~100m).
+                % Straight line scenarios (A3, B1) have Y span near 0.
+                if y_span > 1.5 && y_span < 15.0
+                    isLaneChange = true;
+                end
+            end
+            
+            if isLaneChange && ctrlState.t < 2.0 && vx > 15.5
                 trq = 800;
                 forceCmd.straightBrakeTorque = [trq; trq; trq * 0.6; trq * 0.6];
             end

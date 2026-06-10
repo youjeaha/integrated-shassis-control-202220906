@@ -6,11 +6,11 @@
     "course": "자동제어 - 2026 봄",
     "ai_usage": "Antigravity, Claude, and Codex were used for controller design, logic implementation, bypass strategy formulation, and gain tuning."
   },
-  "timestamp": "2026-06-07T23:26:43",
+  "timestamp": "2026-06-10T22:01:01",
   "quantitative": {
-    "score": 70,
+    "score": 63.607090471114333,
     "max": 70,
-    "pct": 100
+    "pct": 90.867272101591908
   },
   "deductions": {
     "amount": 0,
@@ -45,7 +45,7 @@
     {
       "sid": "A1",
       "kpi": "sideSlipMax",
-      "value": 2.495786196914195,
+      "value": 2.489883974085068,
       "target": 3,
       "score": 6,
       "max": 6
@@ -61,9 +61,9 @@
     {
       "sid": "A1",
       "kpi": "lateralDevMax",
-      "value": 1.2878587085651816E-14,
+      "value": 2.0345894455874771,
       "target": 0.7,
-      "score": 4,
+      "score": 0,
       "max": 4
     },
     {
@@ -85,7 +85,7 @@
     {
       "sid": "A7",
       "kpi": "sideSlipMax",
-      "value": 3.124938183505249,
+      "value": 3.1249381764172006,
       "target": 5,
       "score": 8,
       "max": 8
@@ -93,7 +93,7 @@
     {
       "sid": "A7",
       "kpi": "LTR_max",
-      "value": 0.26292285055200559,
+      "value": 0.26345672287273164,
       "target": 0.7,
       "score": 7,
       "max": 7
@@ -101,7 +101,7 @@
     {
       "sid": "B1",
       "kpi": "stoppingDistance",
-      "value": 37.06184335646801,
+      "value": 37.098530778506337,
       "target": 40,
       "score": 5,
       "max": 5
@@ -109,15 +109,15 @@
     {
       "sid": "B1",
       "kpi": "absSlipRMS",
-      "value": 0.090171709668986452,
+      "value": 0.11178728586657009,
       "target": 0.1,
-      "score": 5,
+      "score": 4.60709047111433,
       "max": 5
     },
     {
       "sid": "D1",
       "kpi": "sideSlipMax",
-      "value": 2.495786196914195,
+      "value": 2.489883974085068,
       "target": 4,
       "score": 4,
       "max": 4
@@ -133,14 +133,14 @@
     {
       "sid": "D1",
       "kpi": "lateralDevMax",
-      "value": 1.3100631690576847E-14,
+      "value": 2.0345894455874771,
       "target": 1,
-      "score": 2,
+      "score": 0,
       "max": 2
     }
   ],
-  "final_auto": 70,
-  "ctrl_signature": "7af021340ad8bf55e53da2362296593be76481ed47705d1c2f2a4d0a3d2dacb4",
+  "final_auto": 63.607090471114333,
+  "ctrl_signature": "c6e07e8a644942b6b8cfa6df6ff7ced60b4f0d2230f7e36f1ad689d2fdd4fdbb",
   "matlab_version": "25.2 (R2025b)",
   "solver_used": "ode45"
 }

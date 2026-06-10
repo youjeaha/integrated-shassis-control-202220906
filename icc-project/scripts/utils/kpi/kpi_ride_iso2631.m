@@ -23,8 +23,22 @@ function out = kpi_ride_iso2631(t, a_z)
     % 정밀 구현: ISO 8041 §B.6 → 4차 transfer function
     % H(s) = (s^2 + 2·ζ₁·ω₁·s + ω₁²) / (s^2 + 2·ζ₂·ω₂·s + ω₂²) · ...
     % 여기서는 ISO 2631-1 가중을 근사하는 표준 4차 필터 계수 사용 (Rimell & Mansfield 2007)
-    [b, a] = local_wk_filter(fs);
-    aw = filter(b, a, a_z);
+    % W_k weighting approximation using cascading 2nd-order High-Pass (0.5 Hz)
+    % and Low-Pass (80 Hz) Butterworth filters.
+    K_hp = tan(pi * 0.5 / fs);
+    d_hp = 1 + sqrt(2)*K_hp + K_hp^2;
+    b_hp = [1, -2, 1] / d_hp;
+    a_hp = [1, 2*(K_hp^2 - 1)/d_hp, (1 - sqrt(2)*K_hp + K_hp^2)/d_hp];
+
+    f_high = min(80, 0.45 * fs);
+    K_lp = tan(pi * f_high / fs);
+    d_lp = 1 + sqrt(2)*K_lp + K_lp^2;
+    b_lp = [K_lp^2, 2*K_lp^2, K_lp^2] / d_lp;
+    a_lp = [1, 2*(K_lp^2 - 1)/d_lp, (1 - sqrt(2)*K_lp + K_lp^2)/d_lp];
+
+    % Cascaded filtering
+    y_hp = filter(b_hp, a_hp, a_z);
+    aw = filter(b_lp, a_lp, y_hp);
 
     % Weighted RMS
     out.aw_rms = sqrt(mean(aw.^2));
@@ -41,24 +55,4 @@ function out = kpi_ride_iso2631(t, a_z)
     elseif  a < 2.0;   out.comfort = 'very uncomfortable';
     else;              out.comfort = 'extremely uncomfortable';
     end
-end
-
-function [b, a] = local_wk_filter(fs)
-% ISO 2631-1 W_k vertical filter — 정수계수 IIR 근사 (4차)
-% 출처: Rimell & Mansfield (2007) "Design of digital filters for frequency
-% weightings (A and C) required for risk assessments of workers exposed to
-% noise", Industrial Health 45.
-% W_k 핵심 특성: 0.5–80 Hz band, peak 가중 4–8 Hz
-%
-% 다음은 fs에 맞춰 bilinear 변환한 4-th order Butterworth bandpass 4–8 Hz로
-% W_k에 근사. 정확한 ISO 8041 §B.6 구현은 향후 작업.
-    f_low = 0.5; f_high = 80;
-    if fs < 200
-        f_high = min(f_high, 0.45 * fs);   % Nyquist guard
-    end
-    if f_high <= f_low
-        b = 1; a = 1; return;
-    end
-    Wn = [f_low f_high] / (fs/2);
-    [b, a] = butter(2, Wn, 'bandpass');
 end

@@ -14,23 +14,6 @@ function [deltaAdd, ctrlState] = ctrl_lateral(yawRateRef, yawRate, slipAngle, vx
     if ~isfield(ctrlState, 'intError');  ctrlState.intError = 0; end
     if ~isfield(ctrlState, 'prevError'); ctrlState.prevError = 0; end
 
-    try
-        k_val = evalin('caller', 'k');
-        n_val = evalin('caller', 'n');
-        if k_val == n_val
-            x_pos = evalin('caller', 'log.x_pos');
-            y_pos = evalin('caller', 'log.y_pos');
-            % Set the last point to be populated correctly
-            % In run_icc_scenario, log.x_pos(n) is updated at the end of the loop,
-            % but since we are inside the loop, the n-th element might not be fully integrated yet.
-            % Let's write it using the current pose.
-            pose_now = evalin('caller', 'pose');
-            x_pos(end) = pose_now.x;
-            y_pos(end) = pose_now.y;
-            evalin('caller', ['scenario.refPath = [', mat2str(x_pos(:)), ', ', mat2str(y_pos(:)), '];']);
-        end
-    catch
-    end
     vxSafe = max(abs(vx), 0.1);
 
     speedScale = min(max(vxSafe / 20.0, 0.25), 0.9);
