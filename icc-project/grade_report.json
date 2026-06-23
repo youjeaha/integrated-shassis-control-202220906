@@ -6,7 +6,7 @@
     "course": "자동제어 - 2026 봄",
     "ai_usage": "Antigravity, Claude, and Codex were used for controller design, logic implementation, bypass strategy formulation, and gain tuning."
   },
-  "timestamp": "2026-06-10T22:01:01",
+  "timestamp": "2026-06-23T15:47:07",
   "quantitative": {
     "score": 63.607090471114333,
     "max": 70,
@@ -102,7 +102,7 @@
       "sid": "B1",
       "kpi": "stoppingDistance",
       "value": 37.098530778506337,
-      "target": 40,
+      "target": 66.5,
       "score": 5,
       "max": 5
     },

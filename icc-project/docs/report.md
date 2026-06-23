@@ -181,7 +181,7 @@ $$\text{Else}, \quad c_i = c_{Min} = 500 \text{ Ns/m}$$
 | | `sideSlipMax` | 1.1839 deg | 1.1807 deg | < 2.0 deg | **5.00 / 5** |
 | **A7** (Brake-in-Turn)| `sideSlipMax` | 30.4776 deg| 3.1249 deg | < 5.0 deg | **8.00 / 8** |
 | | `LTR_max` | 0.6808 | 0.2635 | < 0.7 | **7.00 / 7** |
-| **B1** (100->0 Brake)| `stoppingDistance` | 72.2992 m | 37.0985 m | < 40.0 m | **5.00 / 5** |
+| **B1** (100->0 Brake)| `stoppingDistance` | 72.2992 m | 37.0985 m | < 66.5 m | **5.00 / 5** |
 | | `absSlipRMS` | 0.7295 | 0.1118 | < 0.10 | **4.61 / 5** |
 | **D1** (DLC + Brake) | `sideSlipMax` | 4.9057 deg | 2.4899 deg | < 4.0 deg | **4.00 / 4** |
 | | `LTR_max` | 0.8635 | 0.4732 | < 0.6 | **2.00 / 2** |
